@@ -1,7 +1,8 @@
 {
   "name": "Video Actions",
-  "description": "Injects actions to the video player for popular video sites",
-  "version": "1.0",
+  "description": "Maximize videos to the browser viewport on any website",
+  "version": "1.1",
+  "minimum_chrome_version": "119",
   "manifest_version": 3,
   "content_scripts": [
     {
@@ -9,6 +10,12 @@
         "https://www.youtube.com/*"
       ],
       "js": ["youtube.js"]
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["universal.js"],
+      "all_frames": true,
+      "match_origin_as_fallback": true
     }
   ],
   "commands": {
