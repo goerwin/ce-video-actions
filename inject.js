@@ -1,30 +1,15 @@
 (() => {
-	if (window._ceVideoActionsDidRun) return;
+	if (
+		window._ceVideoActionsDidRun ||
+		window.location.hostname !== "www.youtube.com"
+	) return;
 	window._ceVideoActionsDidRun = true;
 
-	const { hostname } = window.location;
-	if (hostname === "www.youtube.com") return handleYoutube();
-})();
-
-function handleMaximizeShortcut(fn) {
-	return (evt) => {
-		if (!(evt.key === "Escape" || (evt.altKey && evt.key === "t"))) return;
-		evt.preventDefault();
-		evt.stopPropagation();
-		fn(evt);
-	};
-}
-
-function createStyle(css) {
-	const element = document.createElement("style");
-	element.textContent = css;
-	return element;
-}
-
-function handleYoutube() {
 	let maximizeBtn = null;
+	let scrollPosition;
 
-	const style = createStyle(`
+	const style = document.createElement("style");
+	style.textContent = `
     html {
       overflow: hidden;
     }
@@ -35,7 +20,9 @@ function handleYoutube() {
     .ytp-overlays-container,
     #below,
     #secondary {
-      visibility: hidden !important;
+      /* Keep text measurable for YouTube's description resize observer. */
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
     #player,
@@ -44,10 +31,7 @@ function handleYoutube() {
     #page-manager {
       z-index: 10000000 !important;
       position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      bottom: 0 !important;
-      right: 0 !important;
+      inset: 0 !important;
       margin: 0 !important;
       padding: 0 !important;
       min-height: auto !important;
@@ -80,56 +64,64 @@ function handleYoutube() {
       z-index: 10000 !important;
       object-fit: contain !important;
     }
-  `);
+  `;
 
-	function toggleFullscreen(_evt, { noFullscreen = false } = {}) {
+	function toggleMaximized() {
 		if (!maximizeBtn) return;
 
-		const theaterBtn = document.querySelector(".ytp-size-button");
-		const inFullscreen = document.head.contains(style);
-    const inTheaterMode = !!document.querySelector('ytd-watch-flexy[theater]');
-
-		if (noFullscreen) {
-			return void theaterBtn?.click();
+		if (style.isConnected) {
+			style.remove();
+			window.dispatchEvent(new Event("resize"));
+			// Restore now for rapid toggles, then after the player's resize callbacks.
+			const position = scrollPosition;
+			window.scrollTo(position);
+			requestAnimationFrame(() => {
+				if (!style.isConnected) window.scrollTo(position);
+			});
+			return;
 		}
 
-		if (inFullscreen) {
-			document.head.removeChild(style);
-			return void window.dispatchEvent(new Event("resize"));
+		scrollPosition = {
+			left: window.scrollX,
+			top: window.scrollY,
+			behavior: "instant",
+		};
+		document.head.append(style);
+
+		// Only the small player needs a resize to update the progress bar on entry.
+		if (!document.querySelector("ytd-watch-flexy[theater]")) {
+			window.dispatchEvent(new Event("resize"));
 		}
-
-    document.head.append(style);
-
-    //
-    // Don't resize on theater mode as the track is already in good size.
-    // We have to trigger a resize in non theater mode (small) so that
-    // the track is updated
-    //
-    if (!inTheaterMode) {
-      window.dispatchEvent(new Event("resize"));
-    }
 	}
 
 	function attachButton() {
+		if (maximizeBtn) return;
 		const original = document.querySelector(
 			'.ytp-fullscreen-button.ytp-button, button[aria-label*="Full screen" i]',
 		);
-		if (!original || maximizeBtn) return;
+		if (!original) return;
 
 		maximizeBtn = original.cloneNode(true);
 		original.parentNode?.insertBefore(maximizeBtn, original.nextSibling);
-		maximizeBtn.addEventListener("click", toggleFullscreen);
+		maximizeBtn.addEventListener("click", toggleMaximized);
+		// Stop watching once attached, so removed controls cannot trigger a reinsertion loop.
+		observer.disconnect();
 	}
 
 	const observer = new MutationObserver(attachButton);
 	observer.observe(document.body, { childList: true, subtree: true });
 	attachButton();
 
-	document.addEventListener(
-		"keydown",
-		handleMaximizeShortcut((evt) => {
-			if (!maximizeBtn) attachButton();
-			toggleFullscreen(undefined, { noFullscreen: evt.shiftKey });
-		}),
-	);
-}
+	document.addEventListener("keydown", (evt) => {
+		if (!(evt.key === "Escape" || (evt.altKey && evt.key === "t"))) return;
+		if (document.fullscreenElement) return;
+		evt.preventDefault();
+		evt.stopPropagation();
+		attachButton();
+		if (evt.shiftKey) {
+			document.querySelector(".ytp-size-button")?.click();
+		} else {
+			toggleMaximized();
+		}
+	});
+})();
