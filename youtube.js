@@ -1,4 +1,5 @@
 (() => {
+	// YouTube pages: player viewport mode, theater shortcut, and Shorts playback shortcut.
 	if (
 		window._ceVideoActionsDidRun ||
 		window.location.hostname !== "www.youtube.com"
@@ -111,6 +112,48 @@
 	const observer = new MutationObserver(attachButton);
 	observer.observe(document.body, { childList: true, subtree: true });
 	attachButton();
+
+	let shortsSpacePressed = false;
+	function handleShortsSpace(evt) {
+		if (evt.code !== "Space" && evt.key !== " ") return;
+		if (evt.type === "keyup") {
+			if (!shortsSpacePressed) return;
+			shortsSpacePressed = false;
+		} else {
+			if (
+				!location.pathname.startsWith("/shorts/") || evt.defaultPrevented ||
+				evt.altKey || evt.ctrlKey || evt.metaKey || evt.shiftKey || evt.isComposing ||
+				evt.composedPath().some((element) => element instanceof HTMLElement && (
+					element.isContentEditable || element.matches(
+						'input, textarea, select, button, a[href], [role="button"], [role="textbox"], [role="slider"], [role="checkbox"], [role="combobox"], [role="menu"], [role="dialog"], dialog[open]',
+					)
+				))
+			) return;
+
+			// Shorts preloads other players. Target the largest visible video, even when paused.
+			let video;
+			let largestArea = 0;
+			for (const candidate of document.querySelectorAll("ytd-shorts video")) {
+				if (!candidate.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+				const rect = candidate.getBoundingClientRect();
+				const area = Math.max(0, Math.min(rect.right, innerWidth) - Math.max(rect.left, 0)) *
+					Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0));
+				if (area > largestArea) { video = candidate; largestArea = area; }
+			}
+			if (!video) return;
+			shortsSpacePressed = true;
+			if (!evt.repeat) {
+				if (video.paused) video.play().catch(() => {});
+				else video.pause();
+			}
+		}
+		// Own both halves of this shortcut so YouTube cannot toggle it a second time.
+		evt.preventDefault();
+		evt.stopImmediatePropagation();
+	}
+	window.addEventListener("keydown", handleShortsSpace, true);
+	window.addEventListener("keyup", handleShortsSpace, true);
+	window.addEventListener("blur", () => { shortsSpacePressed = false; });
 
 	document.addEventListener("keydown", (evt) => {
 		if (!(evt.key === "Escape" || (evt.altKey && evt.key === "t"))) return;
