@@ -11,6 +11,15 @@ A Chrome extension that expands videos to fill the browser tab on YouTube and ot
 
 Your scroll position is preserved when restoring the page.
 
+## Ignored sites
+
+The controls are turned off on these sites:
+
+- Instagram
+- TikTok
+
+To ignore more sites, add match patterns to `exclude_matches` in `manifest.json` and reload the extension.
+
 ## Install
 
 Requires Chrome 119 or newer. Open `chrome://extensions/`, enable **Developer mode**, select **Load unpacked**, and choose this folder.
