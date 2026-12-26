@@ -2,7 +2,8 @@
   "name": "ce-video-actions",
   "description": "Chrome extension that adds actions to the video player",
   "scripts": {
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "ci": "npm test"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.164",
