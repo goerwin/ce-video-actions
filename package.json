@@ -1,9 +1,10 @@
 {
   "name": "ce-video-actions",
   "description": "Chrome extension that adds actions to the video player",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
-    "ci": "npm test"
+    "ci": "pnpm test"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.164",
