@@ -13,7 +13,11 @@
     },
     {
       "matches": ["http://*/*", "https://*/*"],
-      "exclude_matches": ["*://*.instagram.com/*", "*://*.tiktok.com/*"],
+      "exclude_matches": [
+        "*://*.instagram.com/*",
+        "*://*.tiktok.com/*",
+        "*://*.facebook.com/*"
+      ],
       "js": ["universal.js"],
       "all_frames": true,
       "match_origin_as_fallback": true

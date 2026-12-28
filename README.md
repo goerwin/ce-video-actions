@@ -17,6 +17,7 @@ The controls are turned off on these sites:
 
 - Instagram
 - TikTok
+- Facebook
 
 To ignore more sites, add match patterns to `exclude_matches` in `manifest.json` and reload the extension.
 
