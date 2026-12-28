@@ -186,44 +186,31 @@ importers:
   .:
     devDependencies:
       '@types/chrome':
-        specifier: ^0.0.164
-        version: 0.0.164
+        specifier: ^0.3.10
+        version: 0.3.10
       playwright-core:
-        specifier: ^1.62.1
-        version: 1.62.1
+        specifier: ^1.66.1
+        version: 1.66.1
 
 packages:
 
-  '@types/chrome@0.0.164':
-    resolution: {integrity: sha512-/EvjbfcowiA+f8Fwv5PSzxHhnAgjIx50Bjy1zQQYYwxlbJ+rI07CXMhrxwz4jUZlxLjnn/kugNQBjZIN58pKyg==}
+  '@types/chrome@0.3.10':
+    resolution: {integrity: sha512-hDbSZEGS5M89m2NiUliZNYjaLE9f2cKuJnjlk3gVMwtvTNvPA3xm3K8t0Pa6V5X9xsrvqJz3A5lGqUdaccoslw==}
 
-  '@types/filesystem@0.0.32':
-    resolution: {integrity: sha512-Yuf4jR5YYMR2DVgwuCiP11s0xuVRyPKmz8vo6HBY3CGdeMj8af93CFZX+T82+VD1+UqHOxTq31lO7MI7lepBtQ==}
+  '@types/har-format@1.2.16':
+    resolution: {integrity: sha512-fluxdy7ryD3MV6h8pTfTYpy/xQzCFC7m89nOH9y94cNqJ1mDIDPut7MnRHI3F6qRmh/cT2fUjG1MLdCNb4hE9A==}
 
-  '@types/filewriter@0.0.29':
-    resolution: {integrity: sha512-BsPXH/irW0ht0Ji6iw/jJaK8Lj3FJemon2gvEqHKpCdDCeemHa+rI3WBGq5z7cDMZgoLjY40oninGxqk+8NzNQ==}
-
-  '@types/har-format@1.2.8':
-    resolution: {integrity: sha512-OP6L9VuZNdskgNN3zFQQ54ceYD8OLq5IbqO4VK91ORLfOm7WdT/CiT/pHEBSQEqCInJ2y3O6iCm/zGtPElpgJQ==}
-
-  playwright-core@1.62.1:
-    resolution: {integrity: sha512-wPYSwEBJY9GHraISXqyqtx0na0LpO3XEX7jNDhntbex7tzUS7kLnZsOlFruFJB4Hi/rhDMjXGqHewDZ68nYZVw==}
+  playwright-core@1.66.1:
+    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
     engines: {node: '>=20'}
     hasBin: true
 
 snapshots:
 
-  '@types/chrome@0.0.164':
+  '@types/chrome@0.3.10':
     dependencies:
-      '@types/filesystem': 0.0.32
-      '@types/har-format': 1.2.8
+      '@types/har-format': 1.2.16
 
-  '@types/filesystem@0.0.32':
-    dependencies:
-      '@types/filewriter': 0.0.29
+  '@types/har-format@1.2.16': {}
 
-  '@types/filewriter@0.0.29': {}
-
-  '@types/har-format@1.2.8': {}
-
-  playwright-core@1.62.1: {}
+  playwright-core@1.66.1: {}
